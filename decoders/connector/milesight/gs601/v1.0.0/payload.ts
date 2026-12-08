@@ -11,66 +11,57 @@
 // Only include these variables in output (empty array = keep all)
 const keep_vars: string[] = [];
 
-const RAW_VALUE = 0x00;
-
 interface Cursor {
   i: number;
 }
 
 function getValue(map: Record<number | string, string>, key: number | string): string {
-  if (RAW_VALUE) return String(key);
   return map[key] ?? "unknown";
 }
 
+// Buffer's read* methods throw RangeError on a truncated payload, which surfaces as parse_error
+// instead of silently decoding missing bytes as zero.
 function readBytes(bytes: Buffer, cur: Cursor, len: number): Buffer {
+  if (cur.i + len > bytes.length) throw new RangeError(`truncated payload at byte ${cur.i}`);
   const out = bytes.subarray(cur.i, cur.i + len);
   cur.i += len;
   return out;
 }
 
 function readUInt8(bytes: Buffer, cur: Cursor): number {
-  return bytes[cur.i++] & 0xff;
+  return bytes.readUInt8(cur.i++);
 }
 
 function readInt8(bytes: Buffer, cur: Cursor): number {
-  const ref = readUInt8(bytes, cur);
-  return ref > 0x7f ? ref - 0x100 : ref;
+  return bytes.readInt8(cur.i++);
 }
 
 function readUInt16LE(bytes: Buffer, cur: Cursor): number {
-  const value = (bytes[cur.i + 1] << 8) + bytes[cur.i];
+  const value = bytes.readUInt16LE(cur.i);
   cur.i += 2;
-  return value & 0xffff;
+  return value;
 }
 
 function readInt16LE(bytes: Buffer, cur: Cursor): number {
-  const ref = readUInt16LE(bytes, cur);
-  return ref > 0x7fff ? ref - 0x10000 : ref;
+  const value = bytes.readInt16LE(cur.i);
+  cur.i += 2;
+  return value;
 }
 
 function readUInt32LE(bytes: Buffer, cur: Cursor): number {
-  const value =
-    (bytes[cur.i + 3] << 24) + (bytes[cur.i + 2] << 16) + (bytes[cur.i + 1] << 8) + bytes[cur.i];
+  const value = bytes.readUInt32LE(cur.i);
   cur.i += 4;
-  return (value & 0xffffffff) >>> 0;
+  return value;
 }
 
 function readFloatLE(bytes: Buffer, cur: Cursor): number {
-  const b = readBytes(bytes, cur, 4);
-  const bits = (b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0];
-  const sign = bits >>> 31 === 0 ? 1.0 : -1.0;
-  const e = (bits >>> 23) & 0xff;
-  const m = e === 0 ? (bits & 0x7fffff) << 1 : (bits & 0x7fffff) | 0x800000;
-  return sign * m * Math.pow(2, e - 150);
+  const value = bytes.readFloatLE(cur.i);
+  cur.i += 4;
+  return value;
 }
 
 function readHexString(bytes: Buffer, cur: Cursor, len: number): string {
-  const b = readBytes(bytes, cur, len);
-  const temp: string[] = [];
-  for (let idx = 0; idx < b.length; idx++) {
-    temp.push(("0" + (b[idx] & 0xff).toString(16)).slice(-2));
-  }
-  return temp.join("");
+  return readBytes(bytes, cur, len).toString("hex");
 }
 
 function extractBits(byte: number, startBit: number, endBit: number): number {
@@ -79,12 +70,8 @@ function extractBits(byte: number, startBit: number, endBit: number): number {
   return (byte >>> startBit) & mask;
 }
 
-function readProtocolVersion(bytes: Buffer, cur: Cursor): string {
-  const b = readBytes(bytes, cur, 2);
-  return `v${b[0] & 0xff}.${b[1] & 0xff}`;
-}
-
-function readHardwareVersion(bytes: Buffer, cur: Cursor): string {
+// TSL (protocol) and hardware versions share the same 2-byte "vMajor.Minor" layout
+function readVersion(bytes: Buffer, cur: Cursor): string {
   const b = readBytes(bytes, cur, 2);
   return `v${b[0] & 0xff}.${b[1] & 0xff}`;
 }
@@ -183,7 +170,7 @@ function milesightDeviceDecode(bytes: Buffer): DecodedData {
     switch (command_id) {
       // ---------- Basic Information ----------
       case 0xdf: // TSL version
-        decoded.tsl_version = readProtocolVersion(bytes, cur);
+        decoded.tsl_version = readVersion(bytes, cur);
         break;
       case 0xee: // Device request (sent after reset)
         decoded.device_request = "yes";
@@ -192,7 +179,7 @@ function milesightDeviceDecode(bytes: Buffer): DecodedData {
         decoded.product_sn = readHexString(bytes, cur, 8);
         break;
       case 0xda: // Device version (hardware 2B + firmware 6B)
-        decoded.hardware_version = readHardwareVersion(bytes, cur);
+        decoded.hardware_version = readVersion(bytes, cur);
         decoded.firmware_version = readFirmwareVersion(bytes, cur);
         break;
       case 0xd9: // OEM ID
@@ -597,8 +584,7 @@ if (payload_raw) {
     const group = String(new Date().getTime());
     const decoded = milesightDeviceDecode(buffer);
     const tagoData = toTagoFormat(decoded, group);
-    const filtered = keep_vars.length ? tagoData.filter((d) => keep_vars.includes(d.variable)) : tagoData;
-    payload = filtered;
+    payload = keep_vars.length ? tagoData.filter((d) => keep_vars.includes(d.variable)) : tagoData;
   } catch (e: unknown) {
     console.error(e);
     payload = [{ variable: "parse_error", value: e instanceof Error ? e.message : String(e) }];

@@ -198,3 +198,17 @@ describe("GS601 - Shall not be parsed", () => {
     ]);
   });
 });
+
+describe("GS601 - Truncated payload", () => {
+  test.each([
+    ["0b", "humidity with no data bytes"],
+    ["0b01", "humidity with 1 of 2 bytes"],
+    ["0901", "temperature with 1 of 2 bytes"],
+    ["2b0102", "PM sensor working time with 2 of 4 bytes"],
+    ["db0102", "serial number with 2 of 8 bytes"],
+  ])("%s (%s) returns parse_error instead of a value", (hex) => {
+    const { payload } = preparePayload(hex);
+    expect(payload).toHaveLength(1);
+    expect(payload[0].variable).toBe("parse_error");
+  });
+});
