@@ -141,7 +141,7 @@ function parseSensorReading(fport: number, bytes: Buffer): Record<string, any> {
   }
   if (fport & 0x20) {
     // Accelerometer (MQflex 9s only, requires firmware 1.2.1+): 1 leading byte (not exposed by the vendor decoder) + X/Y/Z int16 in mg.
-    // Layout inferred from live uplinks (at rest reads ~1000 mg on one axis) — verify against manual.
+    // Layout confirmed against vendor-decoded FPort 47 uplink (00e69eab27b601ffe401b30396 -> X -28, Y 435, Z 918 mg).
     out.accelerometer_x = { value: bytes.readInt16BE(i + 1), unit: "mg" };
     out.accelerometer_y = { value: bytes.readInt16BE(i + 3), unit: "mg" };
     out.accelerometer_z = { value: bytes.readInt16BE(i + 5), unit: "mg" };
