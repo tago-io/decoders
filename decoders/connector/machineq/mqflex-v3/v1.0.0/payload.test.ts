@@ -83,7 +83,41 @@ describe("Sensor reading uplinks (FPort 1-63)", () => {
     expect(findValue(result, "accelerometer_x")).toBe(-362);
     expect(findValue(result, "accelerometer_y")).toBe(361);
     expect(findValue(result, "accelerometer_z")).toBe(855);
-    expect(result.find((x) => x.variable === "accelerometer_x")?.unit).toBe("mg");
+    expect(result.find((x: { variable: string }) => x.variable === "accelerometer_x")?.unit).toBe("mg");
+  });
+
+  test("Full 9s uplink: temperature, humidity, binary, pressure, accelerometer (FPort 0x2F)", () => {
+    // 00E6 -> 23.0 C | 9E -> 79 % | AB -> motion none, button released, dry, door open
+    // 27B6 -> 1016.6 hPa | 01 lead byte, FFE4/01B3/0396 -> X -28, Y 435, Z 918 mg
+    const result = decoderRun(file_path, {
+      payload: [
+        { variable: "FPort", value: "47" },
+        { variable: "payload", value: "00e69eab27b601ffe401b30396" },
+      ],
+    });
+    expect(findValue(result, "temperature")).toBe(23.0);
+    expect(findValue(result, "humidity")).toBe(79);
+    expect(findValue(result, "motion")).toBe("none");
+    expect(findValue(result, "button")).toBe("released");
+    expect(findValue(result, "water_leak")).toBe("dry");
+    expect(findValue(result, "door_window")).toBe("open");
+    expect(findValue(result, "pressure")).toBe(1016.6);
+    expect(findValue(result, "accelerometer_x")).toBe(-28);
+    expect(findValue(result, "accelerometer_y")).toBe(435);
+    expect(findValue(result, "accelerometer_z")).toBe(918);
+    expect(findValue(result, "error")).toBeUndefined();
+  });
+
+  test("Binary only: motion detected (FPort 0x04)", () => {
+    // C0 -> motion reported (0x80) + detected (0x40); no other states reported
+    const result = decoderRun(file_path, {
+      payload: [
+        { variable: "FPort", value: "4" },
+        { variable: "payload", value: "c0" },
+      ],
+    });
+    expect(findValue(result, "motion")).toBe("detected");
+    expect(result.map((x: { variable: string }) => x.variable)).toEqual(["motion"]);
   });
 
   test("Truncated accelerometer payload reports an error", () => {
