@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../schema/connector_details.json",
+  "description": "../description.md",
+  "install_text": "**MachineQ MQflex V3 (4s / 9s)**\n##\nLoRaWAN-certified sensor with 2.4 GHz Low Energy, decoded using the MachineQ Payload Standard (MQPS). One connector covers both the MQflex V3 4s and 9s.\n##\n**MQflex 4s and 9s**\n* Temperature: -40°C to +60°C, accuracy ±0.5°C\n* Humidity: 0% to 100% RH, accuracy ±10% RH (20% to 80% RH at 25°C)\n* Water leak detection with configurable sensitivity\n* Push button\n* External RTD temperature probe support via Connect Bracket\n* IP65, replaceable Saft LS14500 battery, up to 10 years (varies with firmware version and configuration)\n##\n**MQflex 9s only**\n* Barometric pressure: 300 hPa to 1100 hPa\n* Motion and door/window (reed switch)\n* Accelerometer X/Y/Z in mg (requires firmware 1.2.1 or later)",
+  "install_end_text": "",
+  "device_annotation": "",
+  "device_parameters": [],
+  "networks": [
+    "../../../../network/lorawan-machineq/v1.0.0/payload.js"
+  ]
+}
