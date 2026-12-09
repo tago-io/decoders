@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../schema/connector_details.json",
+  "description": "../description.md",
+  "install_text": "GS601 is a LoRaWAN® vape detector designed to identify vaping and smoking events and send alerts. Equipped with a suite of embedded sensors, GS601 simultaneously measures vaping index, temperature, humidity, TVOC, and PM1.0/PM2.5/PM10 particulate matter. When environmental changes reach the preset thresholds, the detector activates both an LED light alarm and a buzzer sound alarm, and reports air quality status and alarm messages over LoRaWAN®.\n\n**Features**\n* Equipped with a buzzer and indicator to signal when the device is powered, faulty, alarmed, or tampered\n* Supports setting a buzzer hibernate time to avoid false alarms during deployment\n* Tampering and burning alarms with local and remote notification\n* Compliant with standard LoRaWAN® gateways and network servers",
+  "install_end_text": "",
+  "device_annotation": "",
+  "device_parameters": [],
+  "networks": [
+    "../../../../network/lorawan-actility/v1.0.0/payload.js",
+    "../../../../network/lorawan-chirpstack/v1.0.0/payload.js",
+    "../../../../network/lorawan-citykinect/v1.0.0/payload.js",
+    "../../../../network/lorawan-everynet/v1.0.0/payload.js",
+    "../../../../network/lorawan-helium/v1.0.0/payload.js",
+    "../../../../network/lorawan-kerlink/v1.0.0/payload.js",
+    "../../../../network/lorawan-loriot/v1.0.0/payload.js",
+    "../../../../network/lorawan-machineq/v1.0.0/payload.js",
+    "../../../../network/lorawan-orbiwise/v1.0.0/payload.js",
+    "../../../../network/lorawan-senet/v1.0.0/payload.js",
+    "../../../../network/lorawan-senra/v1.0.0/payload.js",
+    "../../../../network/lorawan-swisscom/v1.0.0/payload.js",
+    "../../../../network/lorawan-tektelic/v1.0.0/payload.js",
+    "../../../../network/lorawan-ttittn-v3/v1.0.0/payload.js",
+    "../../../../network/lorawan-brdot/v1.0.0/payload.js"
+  ]
+}
