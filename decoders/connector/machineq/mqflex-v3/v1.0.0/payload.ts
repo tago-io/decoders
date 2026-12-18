@@ -302,12 +302,9 @@ if (payload_var && port_var) {
     const fport = Number(port_var.value);
     const hex = String(payload_var.value || "");
     const serie = payload_var.serie || String(new Date().getTime());
-
-    const decoded = decode(fport, hex);
-    if (decoded && Object.keys(decoded).length) {
-      const decoded_vars = toTagoFormat(decoded, serie);
-      payload = keep_vars.length ? decoded_vars.filter((d) => keep_vars.includes(d.variable)) : decoded_vars;
-    }
+    
+    const decoded_vars = toTagoFormat(decode(fport, hex), serie);
+    payload = keep_vars.length ? decoded_vars.filter((d) => keep_vars.includes(d.variable)) : decoded_vars;
   } catch (e) {
     payload = [{ variable: "parse_error", value: e instanceof Error ? e.message : String(e) }];
   }

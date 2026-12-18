@@ -210,4 +210,16 @@ describe("Passthrough when nothing to decode", () => {
     const result = decoderRun(file_path, { payload: input });
     expect(result).toEqual(input);
   });
+
+  test("Undocumented FPort 215 stores nothing, not the network's raw variables", () => {
+    const result = decoderRun(file_path, {
+      payload: [
+        { variable: "fport", value: "215" },
+        { variable: "deveui", value: "2CC407FFFE5A0130" },
+        { variable: "gatewayrssi", value: "-93.000000" },
+        { variable: "payload", value: "0100000000020e480d4903051b841c781b261b791b071b1e1b011b071afa1b030400" },
+      ],
+    });
+    expect(result).toEqual([]);
+  });
 });
